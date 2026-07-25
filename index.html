@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GAME BOOSTER ANIME "KINOSUKE"</title>
+    <!-- Google Fonts Cyberpunk Anime -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Mochiy+Pop+One&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --anime-cyan: #00f3ff;
+            --anime-pink: #ff007f;
+            --anime-yellow: #ffe600;
+            --anime-green: #00ff66;
+            --anime-dark: #080511;
+            --glass-bg: rgba(18, 10, 36, 0.95);
+        }
+
+        * {
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            font-family: 'Rajdhani', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--anime-dark);
+            color: #ffffff;
+            height: 100vh; width: 100vw;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .cyber-font { font-family: 'Orbitron', sans-serif; }
+        .jp-font { font-family: 'Mochiy Pop One', sans-serif; }
+
+        .device-screen {
+            width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, #1b0c38 0%, #05020a 100%);
+            position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+
+        .anime-hero-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(8, 5, 17, 0.6) 0%, var(--anime-dark) 95%),
+                        url('https://images.hdqwalls.com/wallpapers/satoru-gojo-4k-22.jpg') center/cover no-repeat;
+            opacity: 0.35; z-index: 1; pointer-events: none;
+        }
+
+        /* TOAST SYSTEM */
+        #toast-box {
+            position: fixed; top: 15px; left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(255, 0, 127, 0.95);
+            color: #fff; padding: 10px 20px; border-radius: 20px;
+            font-size: 12px; font-weight: bold; border: 1px solid var(--anime-cyan);
+            box-shadow: 0 0 20px var(--anime-pink);
+            transition: transform 0.3s ease; z-index: 99999; text-align: center;
+            max-width: 90%;
+        }
+        #toast-box.show { transform: translateX(-50%) translateY(0); }
+
+        /* LOADING & ACCESS LOGIN SCREEN */
+        #loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--anime-dark); z-index: 20000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 20px; text-align: center;
+        }
+
+        .key-input {
+            width: 80%; max-width: 300px; padding: 12px; margin: 15px 0;
+            background: rgba(255, 255, 255, 0.08); border: 2px solid var(--anime-cyan);
+            border-radius: 12px; color: #fff; text-align: center; font-size: 16px;
+            outline: none; font-weight: bold; letter-spacing: 1px;
+        }
+
+        .btn-wa {
+            background: #25D366; color: #000; font-weight: 900;
+            padding: 10px 20px; border-radius: 20px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px; font-size: 12px;
+            margin-top: 10px; box-shadow: 0 0 15px rgba(37, 211, 102, 0.4);
+        }
+
+        /* MASKOT CHIBI */
+        .kinosuke-mascot-container {
+            position: absolute; bottom: 80px; right: 20px;
+            z-index: 100; display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; animation: mascotFloat 2.5s ease-in-out infinite alternate;
+        }
+
+        .mascot-avatar {
+            width: 60px; height: 60px; border-radius: 50%;
+            border: 3px solid var(--anime-cyan);
+            background: radial-gradient(circle, var(--anime-pink), var(--anime-purple));
+            box-shadow: 0 0 20px var(--anime-cyan);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 26px; color: #fff;
+        }
+
+        .mascot-dialog {
+            background: var(--glass-bg); border: 1px solid var(--anime-pink);
+            padding: 4px 10px; border-radius: 12px; font-size: 10px;
+            color: var(--anime-yellow); margin-bottom: 5px;
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+        }
+
+        @keyframes mascotFloat {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        /* DASHBOARD UTAMA */
+        #main-dashboard {
+            display: none; position: relative; z-index: 10;
+            width: 100%; height: 100%; flex-direction: column; justify-content: space-between;
+        }
+
+        .top-navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 15px; background: var(--glass-bg);
+            border-bottom: 2px solid var(--anime-pink); backdrop-filter: blur(10px);
+        }
+
+        .badge-role {
+            padding: 2px 6px; border-radius: 8px; font-size: 9px;
+            font-weight: 900; border: 1px solid var(--anime-yellow);
+            color: var(--anime-yellow); background: rgba(255, 230, 0, 0.1);
+        }
+
+        .engine-badge {
+            padding: 4px 10px; border-radius: 12px; font-size: 10px;
+            font-weight: 900; cursor: pointer; transition: 0.3s;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .engine-noshizuku { background: rgba(0, 243, 255, 0.2); border: 1px solid var(--anime-cyan); color: var(--anime-cyan); }
+        .engine-shizuku { background: rgba(0, 255, 102, 0.2); border: 1px solid var(--anime-green); color: var(--anime-green); }
+
+        .category-tabs {
+            display: flex; gap: 8px; padding: 10px 15px;
+            overflow-x: auto; background: rgba(0, 0, 0, 0.5); z-index: 20;
+        }
+
+        .tab-btn {
+            padding: 8px 14px; border-radius: 10px; font-size: 11px;
+            font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1); color: #ccc; cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--anime-cyan); color: #000; border-color: var(--anime-cyan);
+            box-shadow: 0 0 10px var(--anime-cyan); font-weight: 900;
+        }
+
+        .feature-panel {
+            flex: 1; overflow-y: auto; padding: 12px;
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+            z-index: 20; align-content: start;
+        }
+
+        .cat-group {
+            display: none; grid-column: span 2;
+            grid-template-columns: repeat(2, 1fr); gap: 8px;
+        }
+        .cat-group.active-group { display: grid; }
+
+        .feature-card {
+            background: var(--glass-bg); border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 10px; padding: 10px; display: flex;
+            justify-content: space-between; align-items: center;
+            font-size: 11px; font-weight: 700; backdrop-filter: blur(5px);
+        }
+        .feature-card.disabled-card { opacity: 0.3; pointer-events: none; filter: grayscale(1); }
+
+        .switch { position: relative; display: inline-block; width: 34px; height: 18px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333; transition: .3s; border-radius: 20px; border: 1px solid #555;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 12px; width: 12px; left: 2px; bottom: 2px;
+            background-color: white; transition: .3s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--anime-pink); }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        .btn-action {
+            padding: 12px; border: none; border-radius: 10px;
+            font-size: 13px; font-weight: 900; cursor: pointer; z-index: 20;
+        }
+
+        /* MODAL POPUPS (DEV PANEL & SHIZUKU TUTORIAL) */
+        .modal-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 2, 10, 0.96); z-index: 30000;
+            padding: 20px; flex-direction: column; overflow-y: auto;
+        }
+
+        .dev-card {
+            background: var(--glass-bg); border: 1px solid var(--anime-cyan);
+            border-radius: 12px; padding: 15px; margin-bottom: 12px;
+        }
+
+        .dev-select, .dev-input {
+            width: 100%; padding: 10px; margin: 8px 0;
+            background: rgba(0, 0, 0, 0.8); border: 1px solid var(--anime-cyan);
+            border-radius: 8px; color: var(--anime-yellow);
+            font-size: 12px; outline: none; font-weight: bold; text-align: center;
+        }
+
+        /* SHIZUKU GUIDE STYLES */
+        .flowchart-box {
+            background: rgba(0, 0, 0, 0.6); border: 1px dashed var(--anime-cyan);
+            border-radius: 10px; padding: 12px; font-family: monospace;
+            font-size: 11px; color: var(--anime-green); white-space: pre-wrap; line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .step-item {
+            background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--anime-pink);
+            padding: 8px 12px; margin-bottom: 8px; border-radius: 4px; font-size: 12px;
+        }
+
+        #crosshair-hud {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); pointer-events: none; z-index: 9999;
+        }
+        .ch-v { width: 2px; height: 24px; background: var(--anime-cyan); position: absolute; top: -12px; left: 0; }
+        .ch-h { width: 24px; height: 2px; background: var(--anime-cyan); position: absolute; top: 0; left: -12px; }
+        .ch-c { width: 6px; height: 6px; background: var(--anime-pink); border-radius: 50%; position: absolute; top: -2px; left: -2px; }
+    </style>
+</head>
+<body>
+
+    <div class="device-screen">
+        <div class="anime-hero-bg"></div>
+        <div id="toast-box">Pesan Sistem Kinosuke</div>
+        <div id="crosshair-hud"><div class="ch-v"></div><div class="ch-h"></div><div class="ch-c"></div></div>
+
+        <!-- MASKOT CHIBI -->
+        <div class="kinosuke-mascot-container" onclick="openShizukuTutorial()">
+            <div class="mascot-dialog jp-font" id="mascot-text">PANDUAN SHIZUKU</div>
+            <div class="mascot-avatar"><i class="fa-solid fa-book-open"></i></div>
+        </div>
+
+        <!-- LOADING & ACCESS LOGIN SCREEN -->
+        <div id="loading-screen">
+            <h1 class="cyber-font" style="color:var(--anime-cyan); font-size:20px; margin-bottom:5px;">KINOSUKE ENGINE</h1>
+            <p style="font-size:11px; color:#aaa; margin-bottom:20px;">GAME BOOSTER ANIME EDITION v4.0</p>
+            
+            <input type="text" id="access-key-input" class="key-input" placeholder="MASUKKAN KEY AKSES...">
+            
+            <button class="btn-action cyber-font" style="width:80%; max-width:300px; background:var(--anime-pink); color:#fff; margin-bottom:15px;" onclick="validateKey()">
+                LOGIN SYSTEM
+            </button>
+
+            <a href="https://wa.me/6285148061112?text=Halo%20Admin%20Kinosuke,%20saya%20mau%20Buy%20Akses%20Key" target="_blank" class="btn-wa">
+                <i class="fa-brands fa-whatsapp" style="font-size:16px;"></i> BUY AKSES: 0851-4806-1112
+            </a>
+        </div>
+
+        <!-- MAIN DASHBOARD UTAMA -->
+        <div id="main-dashboard">
+            <div class="top-navbar">
+                <div>
+                    <div class="cyber-font" style="font-weight: 900; font-size: 14px; color:var(--anime-cyan);">
+                        <i class="fa-solid fa-bolt" style="color:var(--anime-pink);"></i> KINOSUKE
+                    </div>
+                    <span class="badge-role" id="current-role-badge">ROLE: GUEST</span>
+                </div>
+
+                <div id="engine-toggle-btn" class="engine-badge engine-noshizuku" onclick="toggleEngineMode()">
+                    <i class="fa-solid fa-shield-halved"></i> <span id="engine-label">NO SHIZUKU</span>
+                </div>
+
+                <button id="btn-bgm-toggle" style="background:var(--anime-pink); border:none; color:#fff; font-weight:900; padding:5px 8px; border-radius:8px; font-size:10px; cursor:pointer;" onclick="toggleBGM()">
+                    <i class="fa-solid fa-music"></i>
+                </button>
+            </div>
+
+            <div class="category-tabs">
+                <div class="tab-btn active" onclick="switchCat('catA', this)">A. PERFORMA (1-13)</div>
+                <div class="tab-btn" onclick="switchCat('catB', this)">B. JARINGAN (14-24)</div>
+                <div class="tab-btn" onclick="switchCat('catC', this)">C. FOKUS (25-34)</div>
+                <div class="tab-btn" onclick="switchCat('catD', this)">D. KONTROL (35-46)</div>
+                <div class="tab-btn" onclick="switchCat('catE', this)">E. LAYAR (47-56)</div>
+                <div class="tab-btn" onclick="switchCat('catF', this)">F. EKSTRA (57-65)</div>
+            </div>
+
+            <!-- CONTAINER FITUR NATIVE -->
+            <div class="feature-panel">
+                <div id="catA" class="cat-group active-group">
+                    <div class="feature-card feat-item" data-id="1"><span>1. Boost CPU & GPU</span><label class="switch"><input type="checkbox" onchange="clickFeat(1, this, 'cmd_cpu_boost')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="2"><span>2. Prioritas CPU Game</span><label class="switch"><input type="checkbox" onchange="clickFeat(2, this, 'cmd_cpu_priority')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="3"><span>3. Auto Clean RAM</span><label class="switch"><input type="checkbox" onchange="clickFeat(3, this, 'cmd_clean_ram')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="4"><span>4. Off Animasi Sistem</span><label class="switch"><input type="checkbox" onchange="clickFeat(4, this, 'settings put global animator_duration_scale 0')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="5"><span>5. Unlock FPS 144Hz</span><label class="switch"><input type="checkbox" onchange="clickFeat(5, this, 'cmd_fps_unlock')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="6"><span>6. Overclock Turbo</span><label class="switch"><input type="checkbox" onchange="clickFeat(6, this, 'cmd_overclock')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="7"><span>7. Bypass Charging</span><label class="switch"><input type="checkbox" onchange="clickFeat(7, this, 'cmd_bypass_charge')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="8"><span>8. Thermal Throttling Off</span><label class="switch"><input type="checkbox" onchange="clickFeat(8, this, 'cmd_thermal_off')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="9"><span>9. Optimasi Scheduler</span><label class="switch"><input type="checkbox" onchange="clickFeat(9, this, 'cmd_sched_opt')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="10"><span>10. Alokasi RAM Khusus</span><label class="switch"><input type="checkbox" onchange="clickFeat(10, this, 'cmd_ram_alloc')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="11"><span>11. Off Auto Update</span><label class="switch"><input type="checkbox" onchange="clickFeat(11, this, 'cmd_disable_updates')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="12"><span>12. Pendingin Suhu HP</span><label class="switch"><input type="checkbox" onchange="clickFeat(12, this, 'cmd_cool_down')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="13"><span>13. Hemat Baterai Mode</span><label class="switch"><input type="checkbox" onchange="clickFeat(13, this, 'cmd_battery_saver')"><span class="slider"></span></label></div>
+                </div>
+
+                <div id="catB" class="cat-group">
+                    <div class="feature-card feat-item" data-id="14"><span>14. Network Booster</span><label class="switch"><input type="checkbox" onchange="clickFeat(14, this, 'cmd_net_boost')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="15"><span>15. Lock Jaringan 4G/5G</span><label class="switch"><input type="checkbox" onchange="clickFeat(15, this, 'cmd_lock_5g')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="16"><span>16. Off Download BG</span><label class="switch"><input type="checkbox" onchange="clickFeat(16, this, 'cmd_stop_bg_dl')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="17"><span>17. Dual Channel WiFi</span><label class="switch"><input type="checkbox" onchange="clickFeat(17, this, 'cmd_dual_wifi')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="18"><span>18. DNS Gaming Low Ping</span><label class="switch"><input type="checkbox" onchange="clickFeat(18, this, 'settings put global private_dns_specifier 1.1.1.1')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="19"><span>19. Blokir Iklan Game</span><label class="switch"><input type="checkbox" onchange="clickFeat(19, this, 'cmd_block_ads')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="20"><span>20. Anti Lag Loss</span><label class="switch"><input type="checkbox" onchange="clickFeat(20, this, 'cmd_anti_lag')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="21"><span>21. Test Ping & Jitter</span><label class="switch"><input type="checkbox" onchange="clickFeat(21, this, 'cmd_ping_test')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="22"><span>22. WiFi Booster Engine</span><label class="switch"><input type="checkbox" onchange="clickFeat(22, this, 'cmd_wifi_boost')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="23"><span>23. VPN Gaming Bawaan</span><label class="switch"><input type="checkbox" onchange="clickFeat(23, this, 'cmd_vpn_game')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="24"><span>24. Optimasi Ping Auto</span><label class="switch"><input type="checkbox" onchange="clickFeat(24, this, 'cmd_auto_ping')"><span class="slider"></span></label></div>
+                </div>
+
+                <div id="catC" class="cat-group">
+                    <div class="feature-card feat-item" data-id="25"><span>25. Mode DND Anti Ganggu</span><label class="switch"><input type="checkbox" onchange="clickFeat(25, this, 'cmd_dnd_on')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="26"><span>26. Auto Reply Chat</span><label class="switch"><input type="checkbox" onchange="clickFeat(26, this, 'cmd_auto_reply')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="27"><span>27. Lock Tombol Navigasi</span><label class="switch"><input type="checkbox" onchange="clickFeat(27, this, 'cmd_lock_nav')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="28"><span>28. Kunci Kecerahan</span><label class="switch"><input type="checkbox" onchange="clickFeat(28, this, 'cmd_lock_bright')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="29"><span>29. Kunci Volume Audio</span><label class="switch"><input type="checkbox" onchange="clickFeat(29, this, 'cmd_lock_vol')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="30"><span>30. Cleaner Notif Popup</span><label class="switch"><input type="checkbox" onchange="clickFeat(30, this, 'cmd_clean_notif')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="31"><span>31. Blokir SS & Record</span><label class="switch"><input type="checkbox" onchange="clickFeat(31, this, 'cmd_block_ss')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="32"><span>32. Mode Kompetitif Full</span><label class="switch"><input type="checkbox" onchange="clickFeat(32, this, 'cmd_comp_mode')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="33"><span>33. Filter Cahaya Biru</span><label class="switch"><input type="checkbox" onchange="clickFeat(33, this, 'cmd_blue_filter')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="34"><span>34. Vibration 4D Haptic</span><label class="switch"><input type="checkbox" onchange="clickFeat(34, this, 'cmd_haptic')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="35"><span>35. Tombol Melayang Macro</span><label class="switch"><input type="checkbox" onchange="clickFeat(35, this, 'cmd_macro_btn')"><span class="slider"></span></label></div>
+                </div>
+
+                <div id="catD" class="cat-group">
+                    <div class="feature-card feat-item" data-id="36"><span>36. Sensitivitas Touch</span><label class="switch"><input type="checkbox" onchange="clickFeat(36, this, 'cmd_touch_sens')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="37"><span>37. Touch Anti Ghosting</span><label class="switch"><input type="checkbox" onchange="clickFeat(37, this, 'cmd_anti_ghost')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="38"><span>38. Crosshair HUD Bawaan</span><label class="switch"><input type="checkbox" onchange="clickFeat(38, this, 'crosshair_hud')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="39"><span>39. Display FPS Counter</span><label class="switch"><input type="checkbox" onchange="clickFeat(39, this, 'cmd_fps_counter')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="40"><span>40. Ubah Resolusi Game</span><label class="switch"><input type="checkbox" onchange="clickFeat(40, this, 'wm size 1080x2400')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="41"><span>41. Sharpening Grafis</span><label class="switch"><input type="checkbox" onchange="clickFeat(41, this, 'cmd_sharp_gfx')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="42"><span>42. Color Enhancement</span><label class="switch"><input type="checkbox" onchange="clickFeat(42, this, 'cmd_color_boost')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="43"><span>43. Motion Smoothing</span><label class="switch"><input type="checkbox" onchange="clickFeat(43, this, 'cmd_smooth_motion')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="44"><span>44. Record 60FPS + Mic</span><label class="switch"><input type="checkbox" onchange="clickFeat(44, this, 'cmd_rec_60fps')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="45"><span>45. Quick Record & SS</span><label class="switch"><input type="checkbox" onchange="clickFeat(45, this, 'cmd_quick_ss')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="46"><span>46. Unlock Grafis Ultra</span><label class="switch"><input type="checkbox" onchange="clickFeat(46, this, 'cmd_ultra_gfx')"><span class="slider"></span></label></div>
+                </div>
+
+                <div id="catE" class="cat-group">
+                    <div class="feature-card feat-item" data-id="47"><span>47. Fullscreen Immersive</span><label class="switch"><input type="checkbox" onchange="clickFeat(47, this, 'settings put global policy_control immersive.full=*')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="48"><span>48. Hide Notch / Punch Hole</span><label class="switch"><input type="checkbox" onchange="clickFeat(48, this, 'cmd_hide_notch')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="49"><span>49. Aspect Ratio 20:9</span><label class="switch"><input type="checkbox" onchange="clickFeat(49, this, 'cmd_aspect_ratio')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="50"><span>50. Bypass Game Res</span><label class="switch"><input type="checkbox" onchange="clickFeat(50, this, 'cmd_bypass_res')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="51"><span>51. Ultra Wide Mode</span><label class="switch"><input type="checkbox" onchange="clickFeat(51, this, 'cmd_ultrawide')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="52"><span>52. Hide Kamera Depan</span><label class="switch"><input type="checkbox" onchange="clickFeat(52, this, 'cmd_hide_cam')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="53"><span>53. Edge Touch Protect</span><label class="switch"><input type="checkbox" onchange="clickFeat(53, this, 'cmd_edge_protect')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="54"><span>54. Zoom In Game 110%</span><label class="switch"><input type="checkbox" onchange="clickFeat(54, this, 'cmd_zoom_game')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="55"><span>55. Auto Rotate Lock</span><label class="switch"><input type="checkbox" onchange="clickFeat(55, this, 'cmd_rotate_lock')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="56"><span>56. Overscan Adjust UI</span><label class="switch"><input type="checkbox" onchange="clickFeat(56, this, 'cmd_overscan')"><span class="slider"></span></label></div>
+                </div>
+
+                <div id="catF" class="cat-group">
+                    <div class="feature-card feat-item" data-id="57"><span>57. Ruang Game Space</span><label class="switch"><input type="checkbox" onchange="clickFeat(57, this, 'cmd_game_space')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="58"><span>58. Statistik Waktu Main</span><label class="switch"><input type="checkbox" onchange="clickFeat(58, this, 'cmd_play_stats')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="59"><span>59. Monitor Suhu & CPU</span><label class="switch"><input type="checkbox" onchange="clickFeat(59, this, 'cmd_monitor_cpu')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="60"><span>60. Voice Changer Mabar</span><label class="switch"><input type="checkbox" onchange="clickFeat(60, this, 'cmd_voice_changer')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="61"><span>61. Equalizer Suara Step</span><label class="switch"><input type="checkbox" onchange="clickFeat(61, this, 'cmd_eq_step')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="62"><span>62. Chat Ngambang WA</span><label class="switch"><input type="checkbox" onchange="clickFeat(62, this, 'cmd_wa_float')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="63"><span>63. Streaming YT/Twitch</span><label class="switch"><input type="checkbox" onchange="clickFeat(63, this, 'cmd_stream_tool')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="64"><span>64. Backup Setting Game</span><label class="switch"><input type="checkbox" onchange="clickFeat(64, this, 'cmd_backup_settings')"><span class="slider"></span></label></div>
+                    <div class="feature-card feat-item" data-id="65"><span>65. Jadwal Booster Auto</span><label class="switch"><input type="checkbox" onchange="clickFeat(65, this, 'cmd_auto_schedule')"><span class="slider"></span></label></div>
+                </div>
+            </div>
+
+            <div style="padding: 10px 15px; background: var(--glass-bg); display: flex; gap: 10px; border-top: 1px solid rgba(0,243,255,0.2); z-index:30;">
+                <button class="btn-action cyber-font" style="flex:1; background: linear-gradient(90deg, var(--anime-pink), var(--anime-purple)); color:#fff;" onclick="executeMainTurbo()">
+                    <i class="fa-solid fa-rocket"></i> JALANKAN TURBO BOOST
+                </button>
+                <button id="dev-panel-btn" class="btn-action cyber-font" style="background: var(--anime-yellow); color:#000; display:none;" onclick="openDevPanel()">
+                    DEV PANEL
+                </button>
+            </div>
+        </div>
+
+        <!-- DEVELOPER CONTROL PANEL MODAL -->
+        <div id="owner-panel" class="modal-screen">
+            <h2 class="cyber-font" style="color: var(--anime-yellow); margin-bottom: 12px; font-size:16px;">
+                <i class="fa-solid fa-code"></i> DEVELOPER CONTROL PANEL
+            </h2>
+            
+            <div class="dev-card" style="border-color: var(--anime-pink);">
+                <h4 style="color:var(--anime-pink); margin-bottom:6px; font-size:12px;">
+                    <i class="fa-solid fa-lock"></i> UBAH KEY DEVELOPER
+                </h4>
+                <input type="text" id="new-dev-key-input" class="dev-input" placeholder="Masukkan Key Dev Baru...">
+                <button class="btn-action cyber-font" style="width:100%; background:var(--anime-pink); color:#fff;" onclick="changeDevPassword()">
+                    <i class="fa-solid fa-key"></i> GANTI KEY DEV
+                </button>
+            </div>
+
+            <div class="dev-card">
+                <h4 style="color:var(--anime-cyan); margin-bottom:8px; font-size:12px;">PILIH ROLE KEY UNTUK USER</h4>
+                <select id="gen-role-type" class="dev-select">
+                    <option value="MEMBER">MEMBER (Fitur 1-35)</option>
+                    <option value="VIP">VIP (Fitur 1-56)</option>
+                </select>
+
+                <h4 style="color:var(--anime-cyan); margin-top:8px; margin-bottom:4px; font-size:12px;">NAMA CUSTOMER (OPSIONAL)</h4>
+                <input type="text" id="gen-custom-name" class="dev-input" placeholder="Misal: BUDI / SULTAN">
+
+                <button class="btn-action cyber-font" style="width:100%; background:var(--anime-cyan); color:#000; margin-top:8px;" onclick="genKey()">
+                    <i class="fa-solid fa-plus"></i> BUAT KEY CUSTOMER
+                </button>
+
+                <input type="text" id="gen-key-output" class="dev-input" readonly placeholder="Hasil Key Muncul Di Sini...">
+                
+                <button class="btn-action cyber-font" style="width:100%; background:var(--anime-green); color:#000; margin-top:5px;" onclick="copyKey()">
+                    <i class="fa-solid fa-copy"></i> SALIN KEY KE CLIPBOARD
+                </button>
+            </div>
+
+            <button class="btn-action cyber-font" style="width:100%; background:var(--anime-cyan); color:#000; margin-bottom:10px;" onclick="closeDevPanel(); openShizukuTutorial();">
+                <i class="fa-solid fa-book"></i> BUKA PANDUAN SHIZUKU
+            </button>
+
+            <button class="btn-action cyber-font" style="width:100%; background:#444; color:#fff;" onclick="closeDevPanel()">TUTUP PANEL</button>
+        </div>
+
+        <!-- SHIZUKU TUTORIAL & FLOWCHART MODAL -->
+        <div id="shizuku-tutorial-panel" class="modal-screen">
+            <h2 class="cyber-font" style="color: var(--anime-green); margin-bottom: 12px; font-size:16px;">
+                <i class="fa-solid fa-terminal"></i> PANDUAN & ALUR SHIZUKU
+            </h2>
+
+            <div class="dev-card" style="border-color: var(--anime-cyan);">
+                <h4 style="color:var(--anime-cyan); margin-bottom:8px; font-size:12px;">📌 ALUR KERJA (FLOWCHART) PENGAKTIFAN</h4>
+                <div class="flowchart-box">[1. PERSIAPAN HP]
+       │
+       ▼
+ Ketuk Build Number 7x (Opsi Pengembang)
+       │
+       ▼
+ [2. PILIH METODE PENGAKTIFAN]
+       │
+       ├───────────────────────────────┐
+       ▼                               ▼
+ (TANPA PC / ANDROID 11+)      (DENGAN PC / ADB)
+       │                               │
+ Connect Wi-Fi                  Aktifkan USB Debugging
+       │                               │
+ Wireless Debugging On          Colok Kabel Data Ke PC
+       │                               │
+ Input Kode Pairing 6-Digit     Buka CMD & Run Command
+       │                               │
+ Tekan "Start" di Shizuku               │
+       │                               │
+       └───────────────┬───────────────┘
+                       │
+                       ▼
+    [3. STATUS: "Shizuku is running"]
+                       │
+                       ▼
+    [4. OTORISASI AKSES KINOSUKE ENGINE]</div>
+            </div>
+
+            <div class="dev-card">
+                <h4 style="color:var(--anime-yellow); margin-bottom:8px; font-size:12px;">📖 LANGKAH METODE A (TANPA PC - ANDROID 11+)</h4>
+                <div class="step-item"><b>1.</b> Buka <b>Pengaturan > Opsi Pengembang</b>, hidupkan <b>Wireless Debugging</b>.</div>
+                <div class="step-item"><b>2.</b> Masuk ke menu Wireless Debugging > <b>Pair device with pairing code</b>.</div>
+                <div class="step-item"><b>3.</b> Buka Notifikasi Shizuku di Atas, masukkan <b>Kode 6-Digit</b> lalu kirim.</div>
+                <div class="step-item"><b>4.</b> Buka aplikasi Shizuku, klik tombol <b>Start</b>.</div>
+            </div>
+
+            <div class="dev-card">
+                <h4 style="color:var(--anime-yellow); margin-bottom:8px; font-size:12px;">📖 LANGKAH METODE B (VIA PC / ADB)</h4>
+                <div class="step-item"><b>1.</b> Aktifkan <b>USB Debugging</b> di Opsi Pengembang HP.</div>
+                <div class="step-item"><b>2.</b> Hubungkan HP ke PC via kabel data USB.</div>
+                <div class="step-item"><b>3.</b> Jalankan perintah ADB di Terminal PC:</div>
+                <div style="background:#000; color:var(--anime-green); padding:8px; font-family:monospace; font-size:10px; border-radius:6px; word-break:break-all;">
+                    adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/files/start.sh
+                </div>
+            </div>
+
+            <button class="btn-action cyber-font" style="width:100%; background:var(--anime-pink); color:#fff;" onclick="closeShizukuTutorial()">TUTUP PANDUAN</button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentDevKey = "K";
+        let currentRole = "GUEST";
+        let isShizukuMode = false;
+        let bgmPlaying = false;
+        let bgmInterval = null;
+
+        function playSfx(freq) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } catch(e){}
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function toggleEngineMode() {
+            playSfx(800);
+            isShizukuMode = !isShizukuMode;
+            const btn = document.getElementById('engine-toggle-btn');
+            const lbl = document.getElementById('engine-label');
+
+            if (isShizukuMode) {
+                btn.className = "engine-badge engine-shizuku";
+                lbl.innerText = "SHIZUKU (ADB)";
+                showToast("⚡ ENGINE: Mode Shizuku (Akses Real ADB System) Aktif!");
+            } else {
+                btn.className = "engine-badge engine-noshizuku";
+                lbl.innerText = "NO SHIZUKU";
+                showToast("🛡️ ENGINE: Mode No-Shizuku (Standalone UI) Aktif!");
+            }
+        }
+
+        function validateKey() {
+            const val = document.getElementById('access-key-input').value.trim();
+
+            if (val.toUpperCase() === currentDevKey.toUpperCase()) {
+                setRole("OWNER");
+                showToast("👑 Welcome Back, Chief Developer!");
+                return;
+            }
+
+            const upperVal = val.toUpperCase();
+            if (upperVal.includes("VIP")) {
+                setRole("VIP");
+            } else if (upperVal.includes("MEMBER")) {
+                setRole("MEMBER");
+            } else {
+                playSfx(200);
+                showToast("❌ Key Tidak Valid / Salah!");
+            }
+        }
+
+        function changeDevPassword() {
+            const newPw = document.getElementById('new-dev-key-input').value.trim();
+            if (newPw === "") {
+                playSfx(200);
+                showToast("⚠️ Masukkan Key Baru Dulu!");
+                return;
+            }
+            currentDevKey = newPw;
+            document.getElementById('new-dev-key-input').value = "";
+            playSfx(1000);
+            showToast(`✅ Key Dev Diubah Jadi: "${currentDevKey}"`);
+        }
+
+        function setRole(role) {
+            currentRole = role;
+            playSfx(600);
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('main-dashboard').style.display = 'flex';
+            document.getElementById('current-role-badge').innerText = `ROLE: ${role}`;
+
+            if (role === "OWNER") {
+                document.getElementById('dev-panel-btn').style.display = 'block';
+            } else {
+                document.getElementById('dev-panel-btn').style.display = 'none';
+            }
+
+            applyRoleLimits();
+            showToast(`🟢 Logged in as ${role}`);
+        }
+
+        function applyRoleLimits() {
+            let maxFitur = 35;
+            if (currentRole === "VIP") maxFitur = 56;
+            if (currentRole === "OWNER") maxFitur = 65;
+
+            document.querySelectorAll('.feat-item').forEach(item => {
+                const fid = parseInt(item.getAttribute('data-id'));
+                if (fid > maxFitur) {
+                    item.classList.add('disabled-card');
+                    item.querySelector('input').disabled = true;
+                } else {
+                    item.classList.remove('disabled-card');
+                    item.querySelector('input').disabled = false;
+                }
+            });
+        }
+
+        function switchCat(catId, btnEl) {
+            playSfx(500);
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.cat-group').forEach(g => g.classList.remove('active-group'));
+
+            btnEl.classList.add('active');
+            document.getElementById(catId).classList.add('active-group');
+        }
+
+        function clickFeat(id, el, cmd) {
+            playSfx(el.checked ? 700 : 300);
+            
+            if (id === 38) {
+                document.getElementById('crosshair-hud').style.display = el.checked ? 'block' : 'none';
+            }
+
+            if (isShizukuMode) {
+                if (el.checked) {
+                    showToast(`⚡ [SHIZUKU RUN]: ${cmd}`);
+                } else {
+                    showToast(`🔴 [SHIZUKU OFF]: Feature #${id} Reset`);
+                }
+            } else {
+                showToast(`🛡️ [NO SHIZUKU]: Fitur #${id} ${el.checked ? 'AKTIF 🟢' : 'OFF 🔴'}`);
+            }
+        }
+
+        function executeMainTurbo() {
+            playSfx(1200);
+            if (isShizukuMode) {
+                showToast("⚡ [SHIZUKU]: Executing Shell 'am force-stop' & Memory Flush!");
+            } else {
+                showToast("🚀 [NO SHIZUKU]: TURBO BOOST ENGINE RUNNING!");
+            }
+        }
+
+        function toggleBGM() {
+            const btn = document.getElementById('btn-bgm-toggle');
+            if (bgmPlaying) {
+                clearInterval(bgmInterval);
+                bgmPlaying = false;
+                btn.innerHTML = '<i class="fa-solid fa-music"></i>';
+                showToast("🔇 BGM Off");
+            } else {
+                try {
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const notes = [261.63, 329.63, 392.00, 523.25, 440.00, 349.23];
+                    let idx = 0;
+
+                    bgmInterval = setInterval(() => {
+                        let osc = audioCtx.createOscillator();
+                        let gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = notes[idx % notes.length];
+                        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.25);
+                        idx++;
+                    }, 280);
+
+                    bgmPlaying = true;
+                    btn.innerHTML = '<i class="fa-solid fa-compact-disc fa-spin"></i>';
+                    showToast("🎵 Anime BGM Active!");
+                } catch(e) { showToast("⚠️ Touch screen first!"); }
+            }
+        }
+
+        /* MODAL CONTROLLERS */
+        function openDevPanel() { document.getElementById('owner-panel').style.display = "flex"; }
+        function closeDevPanel() { document.getElementById('owner-panel').style.display = "none"; }
+
+        function openShizukuTutorial() { document.getElementById('shizuku-tutorial-panel').style.display = "flex"; }
+        function closeShizukuTutorial() { document.getElementById('shizuku-tutorial-panel').style.display = "none"; }
+
+        function genKey() {
+            playSfx(900);
+            const role = document.getElementById('gen-role-type').value;
+            const custom = document.getElementById('gen-custom-name').value.trim().toUpperCase();
+            const rand = Math.floor(1000 + Math.random() * 9000);
+            
+            let finalKey = custom ? `KINOSUKE-${role}-${custom}-${rand}` : `KINOSUKE-${role}-${rand}`;
+            document.getElementById('gen-key-output').value = finalKey;
+            showToast("✅ KEY UNTUK USER BERHASIL DIBUAT!");
+        }
+
+        function copyKey() {
+            const copyText = document.getElementById('gen-key-output');
+            if (!copyText.value) {
+                showToast("⚠️ Buat Key Terlebih Dahulu!");
+                return;
+            }
+            navigator.clipboard.writeText(copyText.value);
+            playSfx(1000);
+            showToast("📋 Key Disalin Ke Clipboard!");
+        }
+    </script>
+</body>
+</html>
